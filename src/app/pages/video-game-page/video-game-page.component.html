@@ -56,20 +56,4 @@
       <p class="video-game-page__detail-empty">Selecciona un videojoc per veure'n el detall.</p>
     }
   </aside>
-
-  <section class="video-game-page__new">
-    <h2 class="video-game-page__new-title">Afegir un videojoc</h2>
-    <p class="video-game-page__created" role="status">
-      @if (lastCreatedVideoGame(); as createdVideoGame) {
-        Videojoc desat. Codi: {{ createdVideoGame.id }}. Títol: "{{ createdVideoGame.title }}".
-      } @else {
-        Encara no s'ha afegit cap videojoc.
-      }
-    </p>
-
-    <app-video-game-form
-      class="video-game-page__form"
-      (videoGameCreated)="onRegisterCreatedVideoGame($event)"
-    />
-  </section>
 </div>

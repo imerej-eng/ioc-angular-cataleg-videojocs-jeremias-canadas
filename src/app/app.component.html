@@ -1,16 +1,73 @@
 <div class="app">
-  <a class="app__skip-link" href="#main-content">Salta al contingut principal</a>
+  <a class="app__skip-link" href="#main-content" (click)="onSkipToMainContent($event, mainElement)"
+    >Salta al contingut principal</a
+  >
 
   <header class="app__header">
     <h1 class="app__title">{{ appName }}</h1>
     <p class="app__description">
       Jeremias Cañadas Oliva. Aplicació per consultar i gestionar un catàleg de videojocs.
     </p>
+
+    <nav class="app__nav" aria-label="Navegació principal">
+      <ul class="app__nav-list">
+        <li class="app__nav-item">
+          <a
+            class="app__nav-link"
+            routerLink="/videojocs"
+            routerLinkActive="app__nav-link--active"
+            ariaCurrentWhenActive="page"
+            [routerLinkActiveOptions]="exactLinkMatchOptions"
+            >Videojocs</a
+          >
+        </li>
+        <li class="app__nav-item">
+          <a
+            class="app__nav-link"
+            routerLink="/videojocs/nou"
+            routerLinkActive="app__nav-link--active"
+            ariaCurrentWhenActive="page"
+            >Afegir un videojoc</a
+          >
+        </li>
+        <li class="app__nav-item">
+          <a
+            class="app__nav-link"
+            routerLink="/ajuda"
+            routerLinkActive="app__nav-link--active"
+            ariaCurrentWhenActive="page"
+            >Ajuda</a
+          >
+        </li>
+        <li class="app__nav-item">
+          <a
+            class="app__nav-link"
+            routerLink="/credits"
+            routerLinkActive="app__nav-link--active"
+            ariaCurrentWhenActive="page"
+            >Crèdits</a
+          >
+        </li>
+      </ul>
+    </nav>
   </header>
 
-  <main class="app__main" id="main-content">
-    <app-video-game-page class="app__page" />
+  <nav class="app__breadcrumb" aria-label="Fil d'Ariadna">
+    <ol class="app__breadcrumb-list">
+      @for (breadcrumb of breadcrumbs(); track breadcrumb.url; let isLast = $last) {
+        <li class="app__breadcrumb-item">
+          @if (isLast) {
+            <span class="app__breadcrumb-current" aria-current="page">{{ breadcrumb.label }}</span>
+          } @else {
+            <a class="app__breadcrumb-link" [routerLink]="breadcrumb.url">{{ breadcrumb.label }}</a>
+            <span class="app__breadcrumb-separator" aria-hidden="true">/</span>
+          }
+        </li>
+      }
+    </ol>
+  </nav>
+
+  <main class="app__main" id="main-content" tabindex="-1" #mainElement>
+    <router-outlet />
   </main>
 </div>
-
-<router-outlet />

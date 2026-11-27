@@ -1,0 +1,15 @@
+.new-video-game-page {
+  &__title {
+    margin: 0 0 0.25rem;
+  }
+
+  &__created {
+    min-height: 1.5rem;
+    margin: 0 0 1rem;
+    font-weight: bold;
+  }
+
+  &__form {
+    display: block;
+  }
+}

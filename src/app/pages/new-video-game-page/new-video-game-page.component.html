@@ -1,0 +1,15 @@
+<section class="new-video-game-page">
+  <h2 class="new-video-game-page__title">Afegir un videojoc</h2>
+  <p class="new-video-game-page__created" role="status">
+    @if (lastCreatedVideoGame(); as createdVideoGame) {
+      Videojoc desat. Codi: {{ createdVideoGame.id }}. Títol: "{{ createdVideoGame.title }}".
+    } @else {
+      Encara no s'ha afegit cap videojoc.
+    }
+  </p>
+
+  <app-video-game-form
+    class="new-video-game-page__form"
+    (videoGameCreated)="onRegisterCreatedVideoGame($event)"
+  />
+</section>

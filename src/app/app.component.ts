@@ -1,13 +1,67 @@
-import { Component } from '@angular/core';
-import { RouterOutlet } from '@angular/router';
-import { VideoGamePageComponent } from './pages/video-game-page/video-game-page.component';
+import { Component, inject, signal } from '@angular/core';
+import {
+  ActivatedRoute,
+  NavigationEnd,
+  Router,
+  RouterLink,
+  RouterLinkActive,
+  RouterOutlet,
+} from '@angular/router';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { filter } from 'rxjs';
+
+/** Un pas del fil d'Ariadna. */
+interface Breadcrumb {
+  label: string;
+  /** URL absoluta del pas. */
+  url: string;
+}
 
 @Component({
-  imports: [RouterOutlet, VideoGamePageComponent],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive],
   selector: 'app-root',
   styleUrl: './app.component.scss',
   templateUrl: './app.component.html',
 })
 export class App {
-  public appName = 'Catàleg de Videojocs';
+  private readonly router = inject(Router);
+  private readonly activatedRoute = inject(ActivatedRoute);
+
+  readonly appName = 'Catàleg de Videojocs';
+  readonly exactLinkMatchOptions = { exact: true };
+  private readonly homeBreadcrumb: Breadcrumb = { label: 'Inici', url: '/' };
+
+  readonly breadcrumbs = signal<Breadcrumb[]>([]);
+
+  constructor() {
+    this.router.events
+      .pipe(
+        filter((routerEvent) => routerEvent instanceof NavigationEnd),
+        takeUntilDestroyed(),
+      )
+      .subscribe(() => this.breadcrumbs.set(this.getActiveRouteBreadcrumbs()));
+  }
+
+  onSkipToMainContent(event: MouseEvent, mainElement: HTMLElement): void {
+    event.preventDefault();
+    mainElement.focus();
+  }
+
+  private getActiveRouteBreadcrumbs(): Breadcrumb[] {
+    const breadcrumbs: Breadcrumb[] = [this.homeBreadcrumb];
+    let url = '';
+    let currentRoute: ActivatedRoute | null = this.activatedRoute.root.firstChild;
+    while (currentRoute !== null) {
+      const routePath = currentRoute.snapshot.url.map((urlSegment) => urlSegment.path).join('/');
+      if (routePath !== '') {
+        url += `/${routePath}`;
+      }
+      const breadcrumbLabel: unknown = currentRoute.snapshot.data['breadcrumb'];
+      if (typeof breadcrumbLabel === 'string') {
+        breadcrumbs.push({ label: breadcrumbLabel, url });
+      }
+      currentRoute = currentRoute.firstChild;
+    }
+    return breadcrumbs;
+  }
 }
