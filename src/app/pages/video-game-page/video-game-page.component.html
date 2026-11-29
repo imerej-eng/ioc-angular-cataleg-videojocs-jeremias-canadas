@@ -1,6 +1,7 @@
 <div class="video-game-page">
   <app-video-game-search-form
     class="video-game-page__search-form"
+    [appliedVideoGameSearchCriteria]="appliedVideoGameSearchCriteria()"
     [savedVideoGameSearches]="savedVideoGameSearches()"
     (videoGameSearchCriteriaSubmitted)="onSearchVideoGames($event)"
     (savedVideoGameSearchesCleared)="onClearSavedVideoGameSearches()"
@@ -36,24 +37,10 @@
 
     @if (videoGameListStatus() === 'success') {
       @if (videoGames().length > 0) {
-        <app-video-game-list
-          [videoGames]="videoGames()"
-          [selectedVideoGameId]="selectedVideoGame?.id"
-          (selected)="onSelectVideoGame($event)"
-        />
+        <app-video-game-list [videoGames]="videoGames()" (selected)="onSelectVideoGame($event)" />
       } @else {
         <p class="video-game-page__no-results">Cap videojoc coincideix amb la cerca.</p>
       }
     }
   </section>
-
-  <aside class="video-game-page__detail" aria-live="polite">
-    <h2 class="video-game-page__detail-title">Detall</h2>
-
-    @if (selectedVideoGame) {
-      <app-video-game-detail [videoGame]="selectedVideoGame" (closed)="onCloseVideoGameDetail()" />
-    } @else {
-      <p class="video-game-page__detail-empty">Selecciona un videojoc per veure'n el detall.</p>
-    }
-  </aside>
 </div>

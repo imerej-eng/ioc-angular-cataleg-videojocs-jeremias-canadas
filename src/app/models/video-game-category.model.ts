@@ -24,3 +24,8 @@ export const VIDEO_GAME_CATEGORIES: readonly VideoGameCategory[] = [
   'RPG',
   'Simulació',
 ];
+
+/** Comprova si un valor és una categoria del catàleg de videojocs. */
+export function isVideoGameCategory(value: unknown): value is VideoGameCategory {
+  return VIDEO_GAME_CATEGORIES.some((videoGameCategory) => videoGameCategory === value);
+}

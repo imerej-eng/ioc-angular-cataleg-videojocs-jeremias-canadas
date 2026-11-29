@@ -2,6 +2,7 @@ import { Routes } from '@angular/router';
 import { VideoGamePageComponent } from './pages/video-game-page/video-game-page.component';
 import { NewVideoGamePageComponent } from './pages/new-video-game-page/new-video-game-page.component';
 import { HelpPageComponent } from './pages/help-page/help-page.component';
+import { VideoGameDetailPageComponent } from './pages/video-game-detail-page/video-game-detail-page.component';
 
 export const routes: Routes = [
   { path: '', redirectTo: 'videojocs', pathMatch: 'full' },
@@ -16,6 +17,12 @@ export const routes: Routes = [
     component: NewVideoGamePageComponent,
     title: 'Afegir un videojoc',
     data: { breadcrumb: 'Afegir un videojoc' },
+  },
+  {
+    path: 'videojocs/:id',
+    component: VideoGameDetailPageComponent,
+    title: 'Fitxa del videojoc',
+    data: { breadcrumb: 'Fitxa del videojoc' },
   },
   {
     path: 'ajuda',

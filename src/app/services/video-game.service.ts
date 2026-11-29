@@ -3,10 +3,11 @@ import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { environment } from '../../environments/environment';
 import { VideoGame, NewVideoGame } from '../models/video-game.model';
 import { RequestStatus } from '../models/request-status.model';
-import { catchError, EMPTY, map, Observable, Subject, switchMap, tap } from 'rxjs';
+import { catchError, EMPTY, map, Observable, Subject, switchMap, tap, Subscription } from 'rxjs';
 import { ApiVideoGame } from '../adapters/types/api-video-game.type';
 import { adaptApiVideoGame, adaptNewVideoGameToApi } from '../adapters/video-game.adapter';
 import { VideoGameSearchCriteria } from '../models/video-game-search-criteria.model';
+import { RequestErrorKind } from '../models/request-error-kind.model';
 
 @Service()
 export class VideoGameService {
@@ -26,6 +27,17 @@ export class VideoGameService {
 
   private readonly _videoGameListStatus = signal<RequestStatus>('initial');
   readonly videoGameListStatus = this._videoGameListStatus.asReadonly();
+
+  private readonly _currentVideoGame = signal<VideoGame | null>(null);
+  readonly currentVideoGame = this._currentVideoGame.asReadonly();
+
+  private readonly _currentVideoGameStatus = signal<RequestStatus>('initial');
+  readonly currentVideoGameStatus = this._currentVideoGameStatus.asReadonly();
+
+  private readonly _currentVideoGameErrorKind = signal<RequestErrorKind | null>(null);
+  readonly currentVideoGameErrorKind = this._currentVideoGameErrorKind.asReadonly();
+
+  private currentVideoGameSubscription?: Subscription;
 
   constructor() {
     this.videoGameSearchCriteria$
@@ -51,16 +63,30 @@ export class VideoGameService {
       });
   }
 
-  loadVideoGames(): void {
-    this.videoGameSearchCriteria$.next(this.emptyVideoGameSearchCriteria);
-  }
-
   loadVideoGamesByCriteria(videoGameSearchCriteria: VideoGameSearchCriteria): void {
     this.videoGameSearchCriteria$.next(videoGameSearchCriteria);
   }
 
   reloadVideoGames(): void {
     this.videoGameSearchCriteria$.next(this.lastVideoGameSearchCriteria);
+  }
+
+  loadVideoGameById(id: string): void {
+    this.currentVideoGameSubscription?.unsubscribe();
+    this._currentVideoGame.set(null);
+    this._currentVideoGameErrorKind.set(null);
+    this._currentVideoGameStatus.set('loading');
+    this.currentVideoGameSubscription = this.getVideoGameById(id).subscribe({
+      next: (foundVideoGame) => {
+        this._currentVideoGame.set(foundVideoGame);
+        this._currentVideoGameStatus.set('success');
+      },
+      error: (httpError: HttpErrorResponse) => {
+        console.error('Error carregant el videojoc:', httpError);
+        this._currentVideoGameErrorKind.set(this.getRequestErrorKind(httpError.status));
+        this._currentVideoGameStatus.set('error');
+      },
+    });
   }
 
   addVideoGame(newVideoGame: NewVideoGame): Observable<VideoGame> {
@@ -83,6 +109,10 @@ export class VideoGameService {
     );
   }
 
+  getVideoGameById(id: string): Observable<VideoGame> {
+    return this.http.get<ApiVideoGame>(`${this.videoGamesUrl}/${id}`).pipe(map(adaptApiVideoGame));
+  }
+
   private filterVideoGamesByCriteria(
     videoGames: VideoGame[],
     videoGameSearchCriteria: VideoGameSearchCriteria,
@@ -95,5 +125,18 @@ export class VideoGameService {
         (videoGame.title.toLocaleLowerCase('ca').includes(searchText) ||
           videoGame.description.toLocaleLowerCase('ca').includes(searchText)),
     );
+  }
+
+  private getRequestErrorKind(status: number): RequestErrorKind {
+    if (status === 0) {
+      return 'network';
+    }
+    if (status === 404) {
+      return 'notFound';
+    }
+    if (status >= 500) {
+      return 'server';
+    }
+    return 'unexpected';
   }
 }

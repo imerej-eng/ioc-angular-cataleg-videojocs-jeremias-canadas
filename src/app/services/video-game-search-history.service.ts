@@ -1,5 +1,5 @@
 import { Service, signal } from '@angular/core';
-import { VIDEO_GAME_CATEGORIES, VideoGameCategory } from '../models/video-game-category.model';
+import { isVideoGameCategory } from '../models/video-game-category.model';
 import { VideoGameSearchCriteria } from '../models/video-game-search-criteria.model';
 import { SavedVideoGameSearch } from '../models/saved-video-game-search.model';
 
@@ -82,10 +82,6 @@ export class VideoGameSearchHistoryService {
       console.error("Error desant l'historial de cerques:", storageError);
     }
   }
-}
-
-function isVideoGameCategory(value: unknown): value is VideoGameCategory {
-  return VIDEO_GAME_CATEGORIES.some((videoGameCategory) => videoGameCategory === value);
 }
 
 function isSavedVideoGameSearch(value: unknown): value is SavedVideoGameSearch {

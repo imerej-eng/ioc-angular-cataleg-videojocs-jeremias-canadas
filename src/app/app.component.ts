@@ -6,6 +6,7 @@ import {
   RouterLink,
   RouterLinkActive,
   RouterOutlet,
+  IsActiveMatchOptions,
 } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { filter } from 'rxjs';
@@ -28,7 +29,12 @@ export class App {
   private readonly activatedRoute = inject(ActivatedRoute);
 
   readonly appName = 'Catàleg de Videojocs';
-  readonly exactLinkMatchOptions = { exact: true };
+  readonly exactPathLinkMatchOptions: IsActiveMatchOptions = {
+    paths: 'exact',
+    queryParams: 'ignored',
+    matrixParams: 'ignored',
+    fragment: 'ignored',
+  };
   private readonly homeBreadcrumb: Breadcrumb = { label: 'Inici', url: '/' };
 
   readonly breadcrumbs = signal<Breadcrumb[]>([]);

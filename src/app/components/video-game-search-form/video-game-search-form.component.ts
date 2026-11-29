@@ -30,6 +30,20 @@ export class VideoGameSearchFormComponent {
     category: this.nonNullableFormBuilder.control<VideoGameCategory | ''>(''),
   });
 
+  @Input({ required: true }) set appliedVideoGameSearchCriteria(
+    videoGameSearchCriteria: VideoGameSearchCriteria,
+  ) {
+    this.videoGameSearchForm.setValue(
+      {
+        searchText: videoGameSearchCriteria.searchText,
+        category: videoGameSearchCriteria.category,
+      },
+      { emitEvent: false },
+    );
+    if (videoGameSearchCriteria.searchText !== '') {
+      this.videoGameSearchForm.controls.searchText.markAsTouched();
+    }
+  }
   @Input({ required: true }) savedVideoGameSearches!: SavedVideoGameSearch[];
   @Output() videoGameSearchCriteriaSubmitted = new EventEmitter<VideoGameSearchCriteria>();
   @Output() savedVideoGameSearchesCleared = new EventEmitter<void>();

@@ -1,0 +1,93 @@
+<section class="video-game-detail-page">
+  <h2 class="video-game-detail-page__title">Fitxa del videojoc</h2>
+
+  <p class="video-game-detail-page__status" role="status">
+    @if (currentVideoGameStatus() === 'loading') {
+      Carregant el videojoc...
+    }
+  </p>
+
+  @if (currentVideoGameStatus() === 'error') {
+    <div class="video-game-detail-page__banner">
+      @switch (currentVideoGameErrorKind()) {
+        @case ('notFound') {
+          <p class="video-game-detail-page__banner-text" role="alert">
+            No hi ha cap videojoc amb aquest codi.
+          </p>
+        }
+        @default {
+          <p class="video-game-detail-page__banner-text" role="alert">
+            No s'ha pogut carregar el videojoc.
+          </p>
+          <button
+            class="video-game-detail-page__retry-button"
+            type="button"
+            (click)="onRetryCurrentVideoGame()"
+          >
+            Reintentar
+          </button>
+        }
+      }
+    </div>
+  }
+
+  @if (currentVideoGameStatus() === 'success') {
+    @if (currentVideoGame(); as loadedVideoGame) {
+      <nav class="video-game-detail-page__tabs" aria-label="Seccions de la fitxa">
+        <ul class="video-game-detail-page__tab-list">
+          <li class="video-game-detail-page__tab-item">
+            <a
+              class="video-game-detail-page__tab-link"
+              [class.video-game-detail-page__tab-link--active]="
+                isCurrentVideoGameDetailTab('dades')
+              "
+              [attr.aria-current]="isCurrentVideoGameDetailTab('dades') ? 'page' : null"
+              [routerLink]="[]"
+              [queryParams]="getVideoGameDetailTabQueryParams('dades')"
+              queryParamsHandling="merge"
+              >Dades</a
+            >
+          </li>
+          <li class="video-game-detail-page__tab-item">
+            <a
+              class="video-game-detail-page__tab-link"
+              [class.video-game-detail-page__tab-link--active]="
+                isCurrentVideoGameDetailTab('destacat')
+              "
+              [attr.aria-current]="isCurrentVideoGameDetailTab('destacat') ? 'page' : null"
+              [routerLink]="[]"
+              [queryParams]="getVideoGameDetailTabQueryParams('destacat')"
+              queryParamsHandling="merge"
+              >Destacat</a
+            >
+          </li>
+        </ul>
+      </nav>
+
+      @switch (currentVideoGameDetailTab()) {
+        @case ('dades') {
+          <app-video-game-detail
+            class="video-game-detail-page__detail"
+            [videoGame]="loadedVideoGame"
+            (closed)="onCloseVideoGameDetail()"
+          />
+        }
+        @case ('destacat') {
+          <div class="video-game-detail-page__featured-panel">
+            <p class="video-game-detail-page__featured-text">
+              @if (loadedVideoGame.isFeatured) {
+                És un dels videojocs destacats del catàleg.
+              } @else {
+                No és un dels videojocs destacats del catàleg.
+              }
+            </p>
+          </div>
+        }
+      }
+    }
+  }
+
+  <a class="video-game-detail-page__back-link" routerLink="/videojocs"
+    >Torna a la llista de videojocs</a
+  >
+</section>

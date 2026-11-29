@@ -1,11 +1,9 @@
 .video-game-page {
   display: grid;
-  grid-template-columns: 2fr 1fr;
-  align-items: start;
   gap: 1.5rem;
 
   &__search-form {
-    grid-column: 1 / -1;
+    display: block;
   }
 
   &__results-title {
@@ -54,30 +52,5 @@
     background-color: #f3f4f6;
     color: #4b5563;
     text-align: center;
-  }
-
-  &__detail {
-    position: sticky;
-    top: 1rem;
-    padding: 1rem;
-    border-radius: 8px;
-    background-color: #f3f4f6;
-
-    @media (max-width: 900px) {
-      position: static;
-    }
-  }
-
-  &__detail-title {
-    margin: 0 0 1rem;
-  }
-
-  &__detail-empty {
-    margin: 0;
-    color: #4b5563;
-  }
-
-  @media (max-width: 900px) {
-    grid-template-columns: 1fr;
   }
 }
