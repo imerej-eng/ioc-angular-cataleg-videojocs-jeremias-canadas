@@ -3,6 +3,8 @@ import { VideoGamePageComponent } from './pages/video-game-page/video-game-page.
 import { NewVideoGamePageComponent } from './pages/new-video-game-page/new-video-game-page.component';
 import { HelpPageComponent } from './pages/help-page/help-page.component';
 import { VideoGameDetailPageComponent } from './pages/video-game-detail-page/video-game-detail-page.component';
+import { LoginPageComponent } from './pages/login-page/login-page.component';
+import { authGuard } from './guards/auth.guard';
 
 export const routes: Routes = [
   { path: '', redirectTo: 'videojocs', pathMatch: 'full' },
@@ -15,6 +17,7 @@ export const routes: Routes = [
   {
     path: 'videojocs/nou',
     component: NewVideoGamePageComponent,
+    canActivate: [authGuard],
     title: 'Afegir un videojoc',
     data: { breadcrumb: 'Afegir un videojoc' },
   },
@@ -38,6 +41,12 @@ export const routes: Routes = [
       ),
     title: 'Crèdits',
     data: { breadcrumb: 'Crèdits' },
+  },
+  {
+    path: 'login',
+    component: LoginPageComponent,
+    title: 'Inici de sessió',
+    data: { breadcrumb: 'Inici de sessió' },
   },
   { path: '**', redirectTo: 'videojocs' },
 ];

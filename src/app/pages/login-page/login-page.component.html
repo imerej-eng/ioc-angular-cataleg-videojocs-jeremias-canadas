@@ -1,0 +1,10 @@
+<section class="login-page">
+  <h2 class="login-page__title">Inici de sessió</h2>
+  @if (areCredentialsRejected()) {
+    <p class="login-page__error" role="alert">L'usuari o la contrasenya no són correctes.</p>
+  }
+  <app-login-form
+    class="login-page__form"
+    (loginCredentialsSubmitted)="onLogInWithCredentials($event)"
+  />
+</section>

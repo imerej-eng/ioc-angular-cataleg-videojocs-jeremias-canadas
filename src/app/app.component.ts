@@ -10,6 +10,7 @@ import {
 } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { filter } from 'rxjs';
+import { AuthService } from './services/auth.service';
 
 /** Un pas del fil d'Ariadna. */
 interface Breadcrumb {
@@ -27,6 +28,9 @@ interface Breadcrumb {
 export class App {
   private readonly router = inject(Router);
   private readonly activatedRoute = inject(ActivatedRoute);
+  private readonly authService = inject(AuthService);
+  readonly isAuthenticated = this.authService.isAuthenticated;
+  readonly currentUserName = this.authService.currentUserName;
 
   readonly appName = 'Catàleg de Videojocs';
   readonly exactPathLinkMatchOptions: IsActiveMatchOptions = {
@@ -38,6 +42,7 @@ export class App {
   private readonly homeBreadcrumb: Breadcrumb = { label: 'Inici', url: '/' };
 
   readonly breadcrumbs = signal<Breadcrumb[]>([]);
+  private hasActivatedFirstPage = false;
 
   constructor() {
     this.router.events
@@ -51,6 +56,20 @@ export class App {
   onSkipToMainContent(event: MouseEvent, mainElement: HTMLElement): void {
     event.preventDefault();
     mainElement.focus();
+  }
+
+  onActivatePage(mainElement: HTMLElement): void {
+    if (!this.hasActivatedFirstPage) {
+      this.hasActivatedFirstPage = true;
+      return;
+    }
+    mainElement.focus();
+  }
+
+  onLogOut(mainElement: HTMLElement): void {
+    this.authService.logOut();
+    mainElement.focus();
+    this.router.navigate(['/videojocs']);
   }
 
   private getActiveRouteBreadcrumbs(): Breadcrumb[] {

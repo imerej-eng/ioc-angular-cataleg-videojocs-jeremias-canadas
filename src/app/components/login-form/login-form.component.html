@@ -1,0 +1,50 @@
+<form class="login-form" [formGroup]="loginForm" (ngSubmit)="onSubmitLoginCredentials()">
+  <div class="login-form__field">
+    <label class="login-form__label" for="login-form-user-name">Usuari</label>
+    <input
+      class="login-form__input"
+      id="login-form-user-name"
+      type="text"
+      formControlName="userName"
+      name="userName"
+      autocomplete="username"
+      required
+      aria-describedby="login-form-user-name-errors"
+      [attr.aria-invalid]="isTouchedAndInvalid(loginForm.controls.userName)"
+    />
+    @if (isTouchedAndInvalid(loginForm.controls.userName)) {
+      <div class="login-form__errors" id="login-form-user-name-errors" role="alert">
+        @if (loginForm.controls.userName.hasError('required')) {
+          <p class="login-form__error">Escriu el nom d'usuari.</p>
+        }
+        @if (loginForm.controls.userName.hasError('notBlank')) {
+          <p class="login-form__error">El nom d'usuari no pot tenir només espais.</p>
+        }
+      </div>
+    }
+  </div>
+
+  <div class="login-form__field">
+    <label class="login-form__label" for="login-form-password">Contrasenya</label>
+    <input
+      class="login-form__input"
+      id="login-form-password"
+      type="password"
+      formControlName="password"
+      name="password"
+      autocomplete="current-password"
+      required
+      aria-describedby="login-form-password-errors"
+      [attr.aria-invalid]="isTouchedAndInvalid(loginForm.controls.password)"
+    />
+    @if (isTouchedAndInvalid(loginForm.controls.password)) {
+      <div class="login-form__errors" id="login-form-password-errors" role="alert">
+        @if (loginForm.controls.password.hasError('required')) {
+          <p class="login-form__error">Escriu la contrasenya.</p>
+        }
+      </div>
+    }
+  </div>
+
+  <button class="login-form__submit" type="submit">Inicia la sessió</button>
+</form>

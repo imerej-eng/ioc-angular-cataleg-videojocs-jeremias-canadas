@@ -1,0 +1,24 @@
+.login-page {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  max-width: 28rem;
+
+  &__title {
+    margin: 0;
+  }
+
+  &__error {
+    margin: 0;
+    padding: 0.75rem 1rem;
+    border: 2px solid #b91c1c;
+    border-radius: 8px;
+    background-color: #fef2f2;
+    color: #b91c1c;
+    font-weight: bold;
+  }
+
+  &__form {
+    display: block;
+  }
+}

@@ -50,6 +50,23 @@
         </li>
       </ul>
     </nav>
+
+    <div class="app__session">
+      @if (isAuthenticated()) {
+        <p class="app__session-user">Sessió iniciada com a {{ currentUserName() }}.</p>
+        <button class="app__session-button" type="button" (click)="onLogOut(mainElement)">
+          Tanca la sessió
+        </button>
+      } @else {
+        <a
+          class="app__session-link"
+          routerLink="/login"
+          routerLinkActive="app__session-link--active"
+          ariaCurrentWhenActive="page"
+          >Inicia la sessió</a
+        >
+      }
+    </div>
   </header>
 
   <nav class="app__breadcrumb" aria-label="Fil d'Ariadna">
@@ -68,6 +85,6 @@
   </nav>
 
   <main class="app__main" id="main-content" tabindex="-1" #mainElement>
-    <router-outlet />
+    <router-outlet (activate)="onActivatePage(mainElement)" />
   </main>
 </div>
