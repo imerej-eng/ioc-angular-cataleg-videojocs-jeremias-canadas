@@ -82,7 +82,9 @@ export class App {
         url += `/${routePath}`;
       }
       const breadcrumbLabel: unknown = currentRoute.snapshot.data['breadcrumb'];
-      if (typeof breadcrumbLabel === 'string') {
+      const lastBreadcrumb = breadcrumbs[breadcrumbs.length - 1];
+      const isNewBreadcrumbUrl = url !== lastBreadcrumb.url;
+      if (typeof breadcrumbLabel === 'string' && isNewBreadcrumbUrl) {
         breadcrumbs.push({ label: breadcrumbLabel, url });
       }
       currentRoute = currentRoute.firstChild;

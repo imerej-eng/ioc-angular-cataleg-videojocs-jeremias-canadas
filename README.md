@@ -1,6 +1,4 @@
-# Nom de l'aplicació
-
-Catàleg de Videojocs
+# Catàleg de Videojocs
 
 ## Autor/a
 
@@ -158,6 +156,7 @@ npm test
 - [docs/models.md](docs/models.md): models, adaptador i taula de mapatge API -> model intern.
 - [docs/serveis.md](docs/serveis.md): serveis, peticions, estats, errors, reintent i `switchMap`.
 - [docs/formularis.md](docs/formularis.md): formularis, validacions i historial de cerques.
+- [docs/navegacio.md](docs/navegacio.md): mapa de carpetes i decisions d'arquitectura i navegació.
 
 ## Estat de l'EAC1
 
