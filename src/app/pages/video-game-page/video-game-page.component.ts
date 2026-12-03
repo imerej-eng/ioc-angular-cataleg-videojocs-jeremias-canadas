@@ -9,9 +9,10 @@ import { ActivatedRoute, ParamMap, Params, Router } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { map } from 'rxjs';
 import { isVideoGameCategory } from '../../models/video-game-category.model';
+import { VideoGameCategoryCountComponent } from '../../components/video-game-category-count/video-game-category-count.component';
 
 @Component({
-  imports: [VideoGameListComponent, VideoGameSearchFormComponent],
+  imports: [VideoGameListComponent, VideoGameSearchFormComponent, VideoGameCategoryCountComponent],
   selector: 'app-video-game-page',
   styleUrl: './video-game-page.component.scss',
   templateUrl: './video-game-page.component.html',

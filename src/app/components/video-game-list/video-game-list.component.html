@@ -1,11 +1,15 @@
-<ul class="video-game-list">
-  @for (videoGame of videoGames; track videoGame.id) {
-    <li class="video-game-list__item">
+<cdk-virtual-scroll-viewport class="video-game-list" [itemSize]="videoGameRowHeightPx">
+  <ul class="video-game-list__items">
+    <li
+      class="video-game-list__item"
+      *cdkVirtualFor="let videoGame of videoGames; trackBy: trackByVideoGameId"
+    >
       <app-video-game-card
+        class="video-game-list__card"
         [videoGame]="videoGame"
         [isSelected]="videoGame.id === selectedVideoGameId"
         (selected)="onSelectVideoGame($event)"
       />
     </li>
-  }
-</ul>
+  </ul>
+</cdk-virtual-scroll-viewport>

@@ -1,21 +1,27 @@
 # Formularis
 
-L'aplicació té dos formularis reactius (`ReactiveFormsModule`). Cadascun és en un component propi que avisa la pàgina amb un `@Output`. Tots dos es creen amb `NonNullableFormBuilder`, de manera que en netejar-los cada camp torna al seu valor inicial.
+L'aplicació té tres formularis reactius (`ReactiveFormsModule`). Cadascun és en un component propi que avisa la seva pàgina amb un `@Output`. Tots tres es creen amb `NonNullableFormBuilder`, de manera que en netejar-los cada camp torna al seu valor inicial.
 
 ## Formularis creats
 
-| Formulari | Fitxer | Què fa |
-| --- | --- | --- |
-| `VideoGameSearchFormComponent` | `src/app/components/video-game-search-form/video-game-search-form.component.ts` | Cerca per text i categoria, amb validació síncrona i asíncrona, botó "Netejar" i historial de cerques. |
-| `VideoGameFormComponent` | `src/app/components/video-game-form/video-game-form.component.ts` | Alta d'un videojoc nou, que s'envia amb POST. |
+| Formulari | Fitxer | Què fa | Pàgina |
+| --- | --- | --- | --- |
+| `VideoGameSearchFormComponent` | `src/app/components/video-game-search-form/video-game-search-form.component.ts` | Cerca per text i categoria, amb validació síncrona i asíncrona, botó "Netejar" i historial de cerques. | `src/app/pages/video-game-page/` |
+| `VideoGameFormComponent` | `src/app/components/video-game-form/video-game-form.component.ts` | Alta d'un videojoc nou, que s'envia amb POST. | `src/app/pages/new-video-game-page/` |
+| `LoginFormComponent` | `src/app/components/login-form/login-form.component.ts` | Inici de sessió amb usuari i contrasenya. | `src/app/pages/login-page/` |
 
-La plantilla i els estils de cada formulari són a la mateixa carpeta. Tots dos els fa servir la pàgina `src/app/pages/video-game-page/`.
+La plantilla i els estils de cada formulari són a la mateixa carpeta.
 
 ## Formulari de cerca
 
 ### Fitxer i sortides
 
-`VideoGameSearchFormComponent` emet els criteris amb l'`@Output` `videoGameSearchCriteriaSubmitted`, i la pàgina els passa a `VideoGameService`. També rep l'historial amb l'`@Input` `savedVideoGameSearches` i avisa amb `savedVideoGameSearchesCleared` quan es vol esborrar.
+`VideoGameSearchFormComponent` emet els criteris amb l'`@Output` `videoGameSearchCriteriaSubmitted`. La pàgina els posa a la URL (`?text=`, `?categoria=`) i, quan la URL canvia, els passa a `VideoGameService`.
+
+Rep de la pàgina dos `@Input`:
+
+- `appliedVideoGameSearchCriteria`: els criteris aplicats, els de la URL. Els posa al formulari sense emetre canvis (`emitEvent: false`) i, si porten text, marca el camp com a tocat perquè se'n vegi l'error si no és vàlid. Així el formulari coincideix amb la URL després d'un F5 o d'un enllaç.
+- `savedVideoGameSearches`: l'historial. Avisa amb `savedVideoGameSearchesCleared` quan es vol esborrar.
 
 ### Camps i validadors síncrons
 
@@ -59,8 +65,8 @@ La plantilla i els estils de cada formulari són a la mateixa carpeta. Tots dos 
 
 ### Quines cerques es desen
 
-- La pàgina desa cada cerca que envia el formulari, abans de carregar-la.
-- Les cerques sense text no es desen, "Netejar", "Reintentar" i el refresc després d'un POST tampoc.
+- La pàgina desa cada cerca que envia el formulari, abans de posar-la a la URL.
+- Les cerques sense text no es desen. "Netejar", "Reintentar", el refresc després d'un POST i una cerca que arriba directament per la URL tampoc.
 - Es guarden com a màxim 5 cerques, la més nova primer.
 
 ### Duplicats consecutius
@@ -88,7 +94,7 @@ Els dos mètodes privats que fan servir `localStorage` tenen `try/catch`:
 
 ### Fitxer i sortida
 
-`VideoGameFormComponent` envia el videojoc amb `VideoGameService.addVideoGame` i, quan l'API respon, emet el videojoc creat amb l'`@Output` `videoGameCreated`. La pàgina el mostra: `Videojoc desat. Codi: ... Títol: "...".`
+`VideoGameFormComponent` envia el videojoc amb `VideoGameService.addVideoGame` i, quan l'API respon, emet el videojoc creat amb l'`@Output` `videoGameCreated`. La pàgina d'alta (`NewVideoGamePageComponent`, ruta `/videojocs/nou`, protegida amb `authGuard`) el mostra en un paràgraf amb `role="status"`: `Videojoc desat. Codi: ... Títol: "...".`
 
 ### Camps i validadors
 
@@ -109,6 +115,27 @@ Els validadors propis són a `src/app/validators/common.validators.ts`.
 - Si és vàlid, construeix el videojoc nou amb els textos retallats i l'envia. Mentre espera, mostra "Desant el videojoc..." (`role="status"`) i el formulari queda deshabilitat, de manera que no es pot enviar dues vegades.
 - Si va bé: torna a habilitar el formulari, emet el videojoc creat, posa el focus al títol i el buida.
 - Si falla: torna a habilitar el formulari, escriu `Error desant el videojoc:` a la consola, mostra "No s'ha pogut desar el videojoc. Torna-ho a provar." (`role="alert"`) i conserva el que s'ha escrit.
+
+## Formulari d'inici de sessió
+
+### Fitxer i sortida
+
+`LoginFormComponent` emet les credencials (`LoginCredentials`, `src/app/models/login-credentials.model.ts`) amb l'`@Output` `loginCredentialsSubmitted`. La pàgina (`LoginPageComponent`) les comprova amb `AuthService.logIn`:
+
+- si són correctes, navega a la ruta de `returnUrl` o, si no n'hi ha, a `/videojocs`;
+- si no ho són, mostra "L'usuari o la contrasenya no són correctes." (`role="alert"`).
+
+### Camps i validadors
+
+| Camp | Control | Validadors | Missatges d'error |
+| --- | --- | --- | --- |
+| Usuari (`userName`) | `input type="text"`, obligatori, `autocomplete="username"` | `Validators.required`, `notBlankValidator` | "Escriu el nom d'usuari." i "El nom d'usuari no pot tenir només espais." |
+| Contrasenya (`password`) | `input type="password"`, obligatori, `autocomplete="current-password"` | `Validators.required` | "Escriu la contrasenya." |
+
+### Enviament
+
+- Si el formulari no és vàlid, marca els camps com a tocats i no emet res.
+- Si és vàlid, emet l'usuari retallat i la contrasenya tal com s'ha escrit.
 
 ## Accessibilitat comuna
 

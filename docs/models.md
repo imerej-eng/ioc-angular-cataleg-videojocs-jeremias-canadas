@@ -7,12 +7,16 @@ Aquest document explica com es transformen els videojocs que envia l'API local (
 - Model de la resposta de l'API: `src/app/adapters/types/api-video-game.type.ts` (`ApiVideoGame`).
 - Tipus del sí/no de l'API: `src/app/adapters/types/api-binary-flag.type.ts` (`ApiBinaryFlag`: 1 = sí, 0 = no).
 - Model intern: `src/app/models/video-game.model.ts` (`VideoGame` i `NewVideoGame`).
-- Categoria videojocs del catàleg: `src/app/models/video-game-category.model.ts` (`VideoGameCategory` i la llista `VIDEO_GAME_CATEGORIES`).
+- Categories del catàleg: `src/app/models/video-game-category.model.ts` (`VideoGameCategory`, la llista `VIDEO_GAME_CATEGORIES` i la guarda `isVideoGameCategory`).
 - Criteris de cerca: `src/app/models/video-game-search-criteria.model.ts` (`VideoGameSearchCriteria`).
 - Cerca desada a l'historial: `src/app/models/saved-video-game-search.model.ts` (`SavedVideoGameSearch`: els criteris més l'instant `savedAt`; vegeu [formularis.md](formularis.md)).
 - Estat d'una petició: `src/app/models/request-status.model.ts` (`RequestStatus`; detall a [serveis.md](serveis.md)).
+- Tipus d'error d'una petició: `src/app/models/request-error-kind.model.ts` (`RequestErrorKind`: `'network'`, `'notFound'`, `'server'` o `'unexpected'`; detall a [serveis.md](serveis.md)).
+- Credencials d'inici de sessió: `src/app/models/login-credentials.model.ts` (`LoginCredentials`; vegeu [formularis.md](formularis.md)).
 - Adaptador: `src/app/adapters/video-game.adapter.ts` (funcions `adaptApiVideoGame` i `adaptNewVideoGameToApi`).
 - Test de l'adaptador: `src/app/adapters/video-game.adapter.spec.ts` (una comprovació per cada acció de normalització).
+
+Els tipus que només fa servir una pantalla són al fitxer del seu component, no a `models/`: `VideoGameDetailTab` (pestanyes de la fitxa) i `VideoGameCategoryCount` (cada element del recompte per categoria; amb `category: null` per als videojocs sense categoria, que es mostren com a "Sense categoria").
 
 ## Model de l'API i model intern
 
@@ -23,7 +27,7 @@ El model intern és el que fan servir el servei i els components. Té noms en ca
 - `id`: text.
 - `title`: text sense espais als extrems.
 - `description`: text sense espais als extrems.
-- `category`: una de les categories del catàleg o `null` si l'API n'envia un que no és a la llista.
+- `category`: una de les categories del catàleg o `null` si l'API n'envia una que no és a la llista.
 - `platform`: text sense espais als extrems.
 - `releaseOn`: data de llançament en format AAAA-MM-DD.
 - `rating`: valoració sobre 5 o `null` si encara no en té.
@@ -37,7 +41,7 @@ Cap component ni plantilla importa res de `src/app/adapters/`, només coneixen e
 |---|---|---|
 | `id` | `id` | Es copia tal qual. |
 | `title` | `title` | `trim()`. |
-| `description` | `description` | `trim()`|
+| `description` | `description` | `trim()`. |
 | `category` | `category` | `trim()` i minúscules (català), cada valor de la llista i les variants sense accent que arriben (`"estrategia"`, `"simulacio"`) es tradueixen a la seva categoria, qualsevol altre text és null. |
 | `platform` | `platform` | `trim()`. |
 | `release_date` | `releaseOn` | Es reanomena; es manté el format AAAA-MM-DD. |
@@ -76,7 +80,8 @@ La resposta del POST torna a passar per `adaptApiVideoGame`: el que s'ha enviat 
 
 `VideoGameService` (`src/app/services/video-game.service.ts`):
 
-- `adaptApiVideoGame` s'aplica a cada element dins del `pipe` del GET, abans de filtrar per criteris i de desar la llista.
+- `adaptApiVideoGame` s'aplica a cada element dins del `pipe` del GET de la llista, abans de filtrar per criteris i de desar la llista.
+- `adaptApiVideoGame` també adapta el videojoc del GET d'un sol videojoc (`getVideoGameById`), el de la fitxa.
 - `adaptNewVideoGameToApi` prepara el cos del POST a `addVideoGame`, i `adaptApiVideoGame` adapta el videojoc creat que retorna l'API.
 
 La interfície rep sempre videojocs ja adaptats.

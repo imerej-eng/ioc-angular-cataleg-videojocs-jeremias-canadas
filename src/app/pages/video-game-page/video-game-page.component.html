@@ -37,7 +37,26 @@
 
     @if (videoGameListStatus() === 'success') {
       @if (videoGames().length > 0) {
-        <app-video-game-list [videoGames]="videoGames()" (selected)="onSelectVideoGame($event)" />
+        <app-video-game-list
+          class="video-game-page__list"
+          [videoGames]="videoGames()"
+          (selected)="onSelectVideoGame($event)"
+        />
+        <h3 class="video-game-page__category-title">Videojocs per categoria</h3>
+        @defer (on viewport) {
+          <app-video-game-category-count
+            class="video-game-page__category-counts"
+            [videoGames]="videoGames()"
+          />
+        } @placeholder {
+          <p class="video-game-page__category-placeholder">
+            El recompte per categoria apareixerà en arribar-hi.
+          </p>
+        } @error {
+          <p class="video-game-page__category-error">
+            No s'ha pogut carregar el recompte per categoria.
+          </p>
+        }
       } @else {
         <p class="video-game-page__no-results">Cap videojoc coincideix amb la cerca.</p>
       }

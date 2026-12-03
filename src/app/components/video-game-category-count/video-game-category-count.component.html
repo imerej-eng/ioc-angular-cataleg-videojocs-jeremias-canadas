@@ -1,0 +1,11 @@
+<ul class="video-game-category-counts">
+  @for (videoGameCategoryCount of videoGameCategoryCounts; track videoGameCategoryCount.category) {
+    <li class="video-game-category-counts__item">
+      @if (videoGameCategoryCount.category !== null) {
+        {{ videoGameCategoryCount.category }}: {{ videoGameCategoryCount.count }}
+      } @else {
+        Sense categoria: {{ videoGameCategoryCount.count }}
+      }
+    </li>
+  }
+</ul>

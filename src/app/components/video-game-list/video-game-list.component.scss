@@ -1,8 +1,25 @@
+$video-game-row-height: 80px;
+
 .video-game-list {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
-  gap: 1rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
+  display: block;
+  height: 22rem;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+
+  &__items {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  &__item {
+    height: $video-game-row-height;
+    box-sizing: border-box;
+    padding: 0.25rem 0.5rem;
+  }
+
+  &__card {
+    display: block;
+    height: 100%;
+  }
 }

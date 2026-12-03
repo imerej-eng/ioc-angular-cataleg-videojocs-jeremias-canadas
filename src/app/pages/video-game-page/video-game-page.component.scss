@@ -45,6 +45,25 @@
     cursor: pointer;
   }
 
+  &__list {
+    display: block;
+  }
+
+  &__category-title {
+    margin: 1rem 0 0.5rem;
+    font-size: 1.1rem;
+  }
+
+  &__category-counts {
+    display: block;
+  }
+
+  &__category-placeholder,
+  &__category-error {
+    margin: 0;
+    color: #4b5563;
+  }
+
   &__no-results {
     margin: 0;
     padding: 2rem 1rem;
